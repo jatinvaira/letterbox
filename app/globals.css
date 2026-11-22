@@ -38,8 +38,8 @@ body {
 /* Subtle glowing background aura */
 .ambient-glow {
   background: radial-gradient(circle at 50% 30%, rgba(120, 119, 198, 0.08), transparent 70%),
-              radial-gradient(circle at 80% 80%, rgba(244, 63, 94, 0.04), transparent 60%),
-              radial-gradient(circle at 20% 70%, rgba(56, 189, 248, 0.04), transparent 60%);
+              radial-gradient(circle at 80% 80%, rgba(244, 63, 94, 0.03), transparent 60%),
+              radial-gradient(circle at 20% 70%, rgba(56, 189, 248, 0.03), transparent 60%);
 }
 
 /* Glassmorphism panel styling */
@@ -51,18 +51,32 @@ body {
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Radiant ending text gradient */
+/* Sincere moonlight silver gradient for the ending word */
 .ending-text-gradient {
-  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 40%, #cbd5e1 70%, #94a3b8 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 50%, #a1a1aa 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.25));
+  filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.18));
 }
 
-/* Golden ending option if preferred */
-.ending-gold-gradient {
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 30%, #f59e0b 70%, #d97706 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 25px rgba(245, 158, 11, 0.3));
+/* Gentle floating ember particle */
+@keyframes floatGentle {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.6;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-80px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.floating-ember {
+  animation: floatGentle 4.5s ease-in-out infinite;
 }

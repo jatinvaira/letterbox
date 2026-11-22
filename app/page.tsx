@@ -10,10 +10,8 @@ import {
   Unlock,
   ArrowRight,
   RotateCcw,
-  Sparkles,
   ChevronUp,
 } from "lucide-react";
-import confetti from "canvas-confetti";
 
 export default function Home() {
   // Authentication states
@@ -79,7 +77,7 @@ export default function Home() {
         );
       } else if (res.ok && data.success) {
         setSecretLines(data.lines || []);
-        setEndingWord(data.endingWord || "Forever");
+        setEndingWord(data.endingWord || "Sorry");
         setRevealedIndex(0);
         setIsAuthenticated(true);
         if (typeof window !== "undefined" && "vibrate" in navigator) {
@@ -102,18 +100,10 @@ export default function Home() {
     }
   }, []);
 
-  // Soft celebratory particle burst for the ending word
-  const triggerEndingCelebration = useCallback(() => {
-    try {
-      confetti({
-        particleCount: 55,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ["#ffffff", "#fef3c7", "#fde68a", "#e2e8f0", "#cbd5e1"],
-        disableForReducedMotion: true,
-      });
-    } catch {
-      // Fallback gracefully
+  // Gentle, soft heartbeat vibration for the ending word
+  const triggerEndingHeartbeat = useCallback(() => {
+    if (typeof window !== "undefined" && "vibrate" in navigator) {
+      navigator.vibrate?.([35, 100, 25]);
     }
   }, []);
 
@@ -130,7 +120,7 @@ export default function Home() {
         const next = prev + 1;
         triggerHaptic();
         if (next === totalSteps) {
-          setTimeout(triggerEndingCelebration, 350);
+          setTimeout(triggerEndingHeartbeat, 300);
         }
         return next;
       }
@@ -141,7 +131,7 @@ export default function Home() {
     setTimeout(() => {
       scrollCooldownRef.current = false;
     }, 550);
-  }, [totalSteps, triggerHaptic, triggerEndingCelebration]);
+  }, [totalSteps, triggerHaptic, triggerEndingHeartbeat]);
 
   // Retreat by 1 line (if user scrolls back down)
   const retreatStep = useCallback(() => {
@@ -459,7 +449,7 @@ export default function Home() {
                         className="max-w-xl px-4 transition-all duration-500"
                       >
                         <p
-                          className={`font-poem text-xl sm:text-3xl md:text-4xl leading-relaxed tracking-wide ${
+                          className={`font-poem text-xl sm:text-2xl md:text-3xl leading-relaxed tracking-wide ${
                             isLatestLine
                               ? "text-white font-normal drop-shadow-[0_0_25px_rgba(255,255,255,0.22)]"
                               : "text-zinc-500 font-light"
@@ -472,29 +462,66 @@ export default function Home() {
                   })}
 
                   {/* =========================================================
-                      PHASE 4: THE ENDING WORD IN A GOOD FONT
+                      PHASE 4: THE ENDING WORD IN A GOOD FONT (POIGNANT & SINCERE)
                      ========================================================= */}
                   {revealedIndex === totalSteps && (
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.88, y: 30, filter: "blur(12px)" }}
+                      initial={{ opacity: 0, scale: 0.92, y: 30, filter: "blur(14px)" }}
                       animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-                      transition={{ delay: 0.15, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-                      className="mt-8 sm:mt-12 flex flex-col items-center text-center px-4"
+                      transition={{ delay: 0.2, duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
+                      className="mt-10 sm:mt-16 flex flex-col items-center text-center px-4 relative"
                     >
-                      <div className="flex items-center gap-2 mb-3 text-amber-200/60 text-xs tracking-widest uppercase">
-                        <Sparkles className="w-3.5 h-3.5" />
+                      {/* Quiet breathing ambient aura behind the word */}
+                      <motion.div
+                        animate={{
+                          scale: [0.95, 1.08, 0.95],
+                          opacity: [0.15, 0.35, 0.15],
+                        }}
+                        transition={{
+                          repeat: Infinity,
+                          duration: 4.5,
+                          ease: "easeInOut",
+                        }}
+                        className="absolute -inset-10 bg-gradient-to-r from-zinc-700/20 via-zinc-400/20 to-zinc-700/20 rounded-full blur-3xl -z-10 pointer-events-none"
+                      />
+
+                      {/* Gentle floating ambient embers drifting into the dark */}
+                      <div className="absolute inset-0 pointer-events-none -z-5 overflow-visible">
+                        <div
+                          className="floating-ember absolute left-1/4 top-1/2 w-1.5 h-1.5 rounded-full bg-white/40 blur-[0.5px]"
+                          style={{ animationDelay: "0s", animationDuration: "5s" }}
+                        />
+                        <div
+                          className="floating-ember absolute left-3/4 top-1/3 w-1 h-1 rounded-full bg-zinc-300/35 blur-[0.5px]"
+                          style={{ animationDelay: "1.8s", animationDuration: "6s" }}
+                        />
+                        <div
+                          className="floating-ember absolute left-1/2 top-2/3 w-1.5 h-1.5 rounded-full bg-zinc-200/40 blur-[0.5px]"
+                          style={{ animationDelay: "3.2s", animationDuration: "5.5s" }}
+                        />
                       </div>
 
-                      {/* Ending word styled in a good font (Cinzel Decorative) with radiant gradient */}
-                      <h1 className="font-serif ending-text-gradient text-4xl sm:text-6xl md:text-7xl font-bold tracking-widest uppercase my-2">
+                      {/* Ending word styled in an exquisite serif font with quiet moonlight gradient */}
+                      <h1 className="font-serif ending-text-gradient text-4xl sm:text-6xl md:text-7xl font-bold tracking-[0.22em] uppercase my-3 select-none">
                         {endingWord}
                       </h1>
 
-                      <div className="w-20 h-[1px] bg-gradient-to-r from-transparent via-zinc-600 to-transparent my-6" />
+                      {/* Delicate horizon line gently expanding outward */}
+                      <motion.div
+                        initial={{ scaleX: 0, opacity: 0 }}
+                        animate={{ scaleX: 1, opacity: 1 }}
+                        transition={{ delay: 0.6, duration: 1.4, ease: "easeOut" }}
+                        className="w-24 sm:w-36 h-[1px] bg-gradient-to-r from-transparent via-zinc-500 to-transparent my-6"
+                      />
 
-                      <p className="text-zinc-600 font-sans text-xs tracking-wider">
-                        the end.
-                      </p>
+                      <motion.p
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 1.2, duration: 1.2 }}
+                        className="text-zinc-500 font-sans text-xs tracking-widest uppercase font-light"
+                      >
+                        with all my sincerity.
+                      </motion.p>
                     </motion.div>
                   )}
 
@@ -526,7 +553,7 @@ export default function Home() {
                   type="button"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
+                  transition={{ delay: 0.8 }}
                   onClick={handleReset}
                   className="flex items-center gap-2 text-xs text-zinc-400 hover:text-white bg-zinc-900/90 border border-zinc-800 px-4 py-2 rounded-full transition-all hover:bg-zinc-800 active:scale-95 shadow-lg"
                 >
