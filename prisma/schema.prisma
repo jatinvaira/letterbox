@@ -1,0 +1,42 @@
+// Prisma schema for Whisper SaaS
+// Local development defaults to SQLite (file:./dev.db).
+// For production on Vercel with PostgreSQL (Neon, Supabase, Vercel Postgres),
+// change `provider = "sqlite"` to `provider = "postgresql"` and set DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String?
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  letters      Letter[]
+}
+
+model Letter {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  greeting       String   @default("hello.")
+  linesJson      String
+  endingWord     String   @default("Forever")
+  endingSubtitle String   @default("with all my sincerity.")
+  passcodeHash   String?
+  isPublished    Boolean  @default(true)
+  viewCount      Int      @default(0)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+}

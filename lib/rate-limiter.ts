@@ -1,30 +1,26 @@
 /**
  * In-memory sliding window rate limiter
- * Limits requests per client IP to `maxRequests` within `windowMs`
+ * Limits requests per key to `maxRequests` within `windowMs`.
  */
 
 interface RateLimitRecord {
   timestamps: number[];
 }
 
-// Global storage across invocations in the same container/runtime
-const ipMap = new Map<string, RateLimitRecord>();
+const bucketMap = new Map<string, RateLimitRecord>();
 
-const WINDOW_MS = 60 * 1000; // 1 minute
-const MAX_REQUESTS = 10;     // 10 requests per minute
+const DEFAULT_WINDOW_MS = 60 * 1000; // 1 minute
+const DEFAULT_MAX_REQUESTS = 10;     // 10 requests per minute
 
-/**
- * Periodically purge stale records every 5 minutes to prevent memory leaks
- */
 let lastCleanup = Date.now();
-function cleanupStaleEntries(now: number) {
+function cleanupStaleEntries(now: number, maxWindowMs: number) {
   if (now - lastCleanup < 5 * 60 * 1000) return;
   lastCleanup = now;
 
-  ipMap.forEach((record, ip) => {
-    const active = record.timestamps.filter((t) => now - t < WINDOW_MS);
+  bucketMap.forEach((record, key) => {
+    const active = record.timestamps.filter((t) => now - t < maxWindowMs);
     if (active.length === 0) {
-      ipMap.delete(ip);
+      bucketMap.delete(key);
     } else {
       record.timestamps = active;
     }
@@ -38,41 +34,47 @@ export interface RateLimitResult {
   resetInSeconds: number;
 }
 
-export function checkRateLimit(ip: string): RateLimitResult {
+export function checkRateLimit(
+  key: string,
+  maxRequests: number = DEFAULT_MAX_REQUESTS,
+  windowMs: number = DEFAULT_WINDOW_MS
+): RateLimitResult {
   const now = Date.now();
-  cleanupStaleEntries(now);
+  cleanupStaleEntries(now, windowMs);
 
-  const cleanIp = ip || "unknown-ip";
-  const record = ipMap.get(cleanIp) || { timestamps: [] };
+  const cleanKey = key || "unknown";
+  const record = bucketMap.get(cleanKey) || { timestamps: [] };
+  const recentTimestamps = record.timestamps.filter((t) => now - t < windowMs);
 
-  // Remove timestamps outside the sliding 60-second window
-  const recentTimestamps = record.timestamps.filter((t) => now - t < WINDOW_MS);
-
-  if (recentTimestamps.length >= MAX_REQUESTS) {
+  if (recentTimestamps.length >= maxRequests) {
     const oldestTimestamp = recentTimestamps[0];
-    const resetInSeconds = Math.max(1, Math.ceil((oldestTimestamp + WINDOW_MS - now) / 1000));
+    const resetInSeconds = Math.max(
+      1,
+      Math.ceil((oldestTimestamp + windowMs - now) / 1000)
+    );
 
-    // Update with current filtered timestamps
-    ipMap.set(cleanIp, { timestamps: recentTimestamps });
+    bucketMap.set(cleanKey, { timestamps: recentTimestamps });
 
     return {
       allowed: false,
-      limit: MAX_REQUESTS,
+      limit: maxRequests,
       remaining: 0,
       resetInSeconds,
     };
   }
 
-  // Record this request
   recentTimestamps.push(now);
-  ipMap.set(cleanIp, { timestamps: recentTimestamps });
+  bucketMap.set(cleanKey, { timestamps: recentTimestamps });
 
-  const remaining = MAX_REQUESTS - recentTimestamps.length;
-  const resetInSeconds = Math.max(1, Math.ceil((recentTimestamps[0] + WINDOW_MS - now) / 1000));
+  const remaining = maxRequests - recentTimestamps.length;
+  const resetInSeconds = Math.max(
+    1,
+    Math.ceil((recentTimestamps[0] + windowMs - now) / 1000)
+  );
 
   return {
     allowed: true,
-    limit: MAX_REQUESTS,
+    limit: maxRequests,
     remaining,
     resetInSeconds,
   };
@@ -83,8 +85,7 @@ export function checkRateLimit(ip: string): RateLimitResult {
  */
 export function getClientIp(req: Request): string {
   const headers = req.headers;
-  
-  // Vercel / Cloudflare / standard proxy headers
+
   const xForwardedFor = headers.get("x-forwarded-for");
   if (xForwardedFor) {
     const firstIp = xForwardedFor.split(",")[0].trim();

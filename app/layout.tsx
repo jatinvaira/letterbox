@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Cinzel_Decorative, Cormorant_Garamond } from "next/font/google";
+import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -23,12 +24,12 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "Whisper",
-  description: "A private story revealed line by line.",
-  robots: {
-    index: false,
-    follow: false,
+  title: {
+    default: "Whisper — Intimate Scroll-Reveal Letters",
+    template: "%s | Whisper",
   },
+  description:
+    "Write private, atmospheric scroll-reveal letters and share them via secret or open links. Free forever.",
 };
 
 export const viewport: Viewport = {
@@ -46,9 +47,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark h-full">
       <body
-        className={`${inter.variable} ${cinzel.variable} ${cormorant.variable} font-sans bg-[#09090b] text-[#fafafa] antialiased min-h-screen min-h-[100dvh] flex flex-col justify-center items-center selection:bg-white/20 selection:text-white`}
+        className={`${inter.variable} ${cinzel.variable} ${cormorant.variable} font-sans bg-[#09090b] text-[#fafafa] antialiased min-h-screen min-h-[100dvh] selection:bg-white/20 selection:text-white`}
       >
-        {children}
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

@@ -1,99 +1,120 @@
-# Whisper — Private Scroll-Reveal Website
+# Whisper — Intimate Scroll-Reveal Letters (Free SaaS)
 
-A minimalist, atmospheric, dark-themed single-page website ready for one-click deployment on **Vercel**.
-
-## 🌟 Highlights & Features
-
-- **Initial Load**: Minimalist dark interface with a clean `"hello."` greeting and secure password input.
-- **Server-Side Security**:
-  - The password is read from environment variables on the server and is **never** pushed or exposed to the client bundle.
-  - The secret lines and ending word are stored on the server and are only delivered over HTTPS after authentication.
-- **Strict Rate Limiting**:
-  - Enforces a strict limit of **10 password attempts per minute** per client IP.
-  - Exceeding the limit returns an HTTP 429 response with a live countdown timer in the UI.
-- **Scroll Reveal UX**:
-  - Unlocking reveals a glowing animated **"Scroll up"** indicator.
-  - As the user scrolls (or swipes up on mobile), each scroll reveals exactly **one line of text**.
-  - Previously revealed lines remain visible with subtle dimming to build an intimate, cascading letter/poem.
-  - Supports mobile touch gestures (swipe up), trackpad/mouse wheel, keyboard navigation (Space, ArrowDown, Enter), and tactile mobile tap helpers.
-  - Tactile haptic feedback (`navigator.vibrate`) on supported mobile devices with each revealed line.
-- **Good Font Ending Word**:
-  - Concludes with the ending word defined in your environment, styled in a display font (*Cinzel Decorative* / *Cormorant Garamond*) with radiant metallic gradients and subtle celebratory particles.
-- **Mobile-First & Pure Dark Theme**:
-  - Designed for phones and all screen sizes (`100dvh`, 16px input to prevent iOS auto-zoom, touch-action optimization).
-  - Pure obsidian dark theme (`#09090b`) with subtle ambient violet and rose glows.
+**Whisper** is a minimalist, dark-themed SaaS web application for crafting heartfelt, line-by-line scroll-reveal letters and sharing them via unique links. Users can sign up for free, write unlimited letters with a live preview composer, optionally protect letters with a passcode, and manage or pause shared links from a personal dashboard.
 
 ---
 
-## 🛠️ Environment Variables
+## Features
 
-Configure these in your `.env.local` file locally or under **Project Settings → Environment Variables** on Vercel:
-
-| Variable | Description | Example |
-| :--- | :--- | :--- |
-| `APP_PASSWORD` | The access password (never exposed to frontend) | `yourSecretPassword123` |
-| `SECRET_LINES` | The lines revealed one by one on each scroll | `["Line 1", "Line 2", "Line 3"]` *(or newline-separated)* |
-| `ENDING_WORD` | The final ending word displayed in the special font | `Forever` |
-
-### Setting `SECRET_LINES`
-
-You can format `SECRET_LINES` in two convenient ways:
-
-#### Option A: JSON Array (Recommended)
-```env
-SECRET_LINES=["It started with a single hello.","Every moment since then has been a story.","Some words are hard to say out loud.","So I let the silence speak for a while.","Thank you for being here with me.","Through every quiet night and morning light.","No matter what comes next, remember this."]
-```
-
-#### Option B: Multiline Text
-```env
-SECRET_LINES="First line of the story
-Second line appears on next scroll
-Third line reveals itself"
-```
+- **Accounts & Unlimited Letters**: Email/password sign-up and sign-in powered by **NextAuth.js** (JWT sessions) and **Prisma**, allowing users to create, edit, pause, and delete unlimited letters for free.
+- **Shareable Links (`/l/[slug]`)**: Every letter gets a short, unique URL ready to copy and share in one click.
+- **Optional Passcode Protection**:
+  - Letters can be **passcode-locked** (verified server-side with `bcryptjs` and sliding-window rate limiting of 10 attempts/min) or **open** for instant reading.
+  - Protected letter content is never included in the initial HTML or React Server Component payload—it is only sent after server-side verification.
+- **Scroll-Reveal Reading Experience**:
+  - Smooth, cascading line-by-line reveal on mobile swipe, mouse wheel, trackpad, keyboard (`Space`, `ArrowDown`, `Enter`), or tap.
+  - Subtle dimming of prior lines to keep focus on the current line, plus mobile haptic feedback (`navigator.vibrate`).
+  - Luminous serif finale (`Cinzel Decorative`) with a customizable ending word and closing whisper.
+- **Interactive Composer & Live Preview**: Write line-by-line, reorder lines, or paste bulk multiline text while previewing the final typography in real time.
+- **Live Public Demo (`/demo`)**: Try both passcode-locked and open scroll-reveal experiences without creating an account.
 
 ---
 
-## 🚀 Deploying to Vercel
+## Tech Stack
 
-### Method 1: Deploy with Vercel CLI
-```bash
-npm i -g vercel
-vercel
-```
-During setup, add your environment variables (`APP_PASSWORD`, `SECRET_LINES`, `ENDING_WORD`).
-
-### Method 2: Git Repository to Vercel Dashboard
-1. Push this repository to GitHub / GitLab / Bitbucket.
-2. In the [Vercel Dashboard](https://vercel.com/new), click **Import Project**.
-3. Under **Environment Variables**, add:
-   - `APP_PASSWORD`: e.g. `secret123`
-   - `SECRET_LINES`: e.g. `["Line 1","Line 2","Line 3"]`
-   - `ENDING_WORD`: e.g. `Forever`
-4. Click **Deploy**. Vercel will automatically detect Next.js and build it with zero configuration!
+- **Framework**: [Next.js 14](https://nextjs.org/) (App Router, Server Components, Route Handlers)
+- **Language**: TypeScript
+- **Styling & Animation**: Tailwind CSS, Framer Motion, Lucide Icons
+- **Database & ORM**: Prisma ORM (SQLite for zero-config local development; PostgreSQL-ready for production)
+- **Authentication & Validation**: NextAuth.js (`CredentialsProvider`), `bcryptjs`, Zod
 
 ---
 
-## 💻 Local Development
+## Local Setup
 
-1. Install dependencies:
+1. **Install dependencies**:
    ```bash
    npm install
    ```
 
-2. Copy environment template:
+2. **Configure environment variables**:
    ```bash
-   cp .env.example .env.local
+   cp .env.example .env
+   ```
+   Update `NEXTAUTH_SECRET` in `.env` with a secure random string (e.g. `openssl rand -base64 32`).
+
+3. **Initialize the local SQLite database**:
+   ```bash
+   npx prisma db push
    ```
 
-3. Run the development server:
+4. **Start the development server**:
    ```bash
    npm run dev
    ```
+   Open [http://localhost:3000](http://localhost:3000).
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
+---
 
-5. Test production build:
+## Production Deployment (Vercel + PostgreSQL)
+
+SQLite is configured by default for effortless local development. To deploy to **Vercel** (or any serverless platform):
+
+1. Provision a free PostgreSQL database (e.g. [Neon](https://neon.tech/), [Supabase](https://supabase.com/), or Vercel Postgres).
+2. In [`prisma/schema.prisma`](prisma/schema.prisma), change `provider = "sqlite"` to `provider = "postgresql"`.
+3. Set the environment variables in your hosting dashboard:
+   - `DATABASE_URL`: Your PostgreSQL connection string
+   - `NEXTAUTH_SECRET`: A strong 32+ character random secret
+   - `NEXTAUTH_URL`: Your production URL (e.g. `https://your-app.vercel.app`)
+4. Push the schema to production:
    ```bash
-   npm run build
-   npm run start
+   npx prisma db push
    ```
+5. Deploy (`npm run build` automatically runs `prisma generate && next build`).
+
+---
+
+## Project Structure
+
+```text
+app/
+├── api/
+│   ├── auth/
+│   │   ├── [...nextauth]/route.ts   # NextAuth handler
+│   │   └── register/route.ts        # User registration endpoint
+│   ├── letters/
+│   │   ├── route.ts                 # List & create user letters
+│   │   └── [id]/route.ts            # Get, update, pause, delete letter
+│   └── share/[slug]/
+│       ├── unlock/route.ts          # Rate-limited passcode verification
+│       └── view/route.ts            # View tracking for open letters
+├── dashboard/
+│   ├── page.tsx                     # User letters dashboard
+│   └── letters/
+│       ├── new/page.tsx             # Create new letter
+│       └── [id]/page.tsx            # Edit letter & copy share link
+├── demo/page.tsx                    # Interactive public demo
+├── l/[slug]/page.tsx                # Public shareable letter reader
+├── login/page.tsx                   # Sign in page
+├── register/page.tsx                # Sign up page
+└── page.tsx                         # SaaS landing page
+components/
+├── AuthProvider.tsx
+├── DashboardClient.tsx
+├── LetterEditor.tsx
+├── Navbar.tsx
+└── WhisperReader.tsx
+lib/
+├── auth.ts                          # NextAuth configuration
+├── letters.ts                       # Zod schemas, serializers, slug generator
+├── prisma.ts                        # Prisma client singleton
+└── rate-limiter.ts                  # Sliding-window IP rate limiter
+prisma/
+└── schema.prisma                    # User & Letter models
+```
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
