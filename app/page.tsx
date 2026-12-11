@@ -7,94 +7,135 @@ import {
   Feather,
   Infinity as InfinityIcon,
   Smartphone,
+  UserCheck,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { getAuthSession } from "@/lib/auth";
+import {
+  ArchitectureDiagramsSection,
+  InteractiveHeroPreview,
+  LandingDemoAccessCard,
+} from "@/components/LandingShowcase";
 
 export default async function HomePage() {
   const session = await getAuthSession();
   const isLoggedIn = Boolean(session?.user?.id);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#09090b] text-[#fafafa] ambient-glow">
+    <div className="min-h-[100dvh] flex flex-col bg-[#09090b] text-[#fafafa] ambient-glow relative overflow-hidden">
+      {/* Subtle atmospheric dot backdrop */}
+      <div className="pointer-events-none absolute inset-0 bg-dot-grid [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)] opacity-60" />
+
       <Navbar />
 
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col relative z-10">
         {/* Hero Section */}
-        <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28 flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/70 px-3.5 py-1.5 text-xs text-zinc-300 mb-8 backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
-            <span>Free &amp; open-source • Unlimited letters</span>
+        <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-14 pb-16 sm:pt-24 sm:pb-24 flex flex-col items-center text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800/90 bg-zinc-900/75 px-4 py-1.5 text-xs text-zinc-300 mb-8 backdrop-blur-md shadow-lg">
+            <Sparkles className="h-3.5 w-3.5 text-amber-300/90" />
+            <span>Free &amp; open-source &bull; Unlimited letters</span>
           </div>
 
-          <h1 className="max-w-3xl text-4xl sm:text-6xl md:text-7xl font-light tracking-tight text-white leading-[1.1]">
+          <h1 className="max-w-4xl text-4xl sm:text-6xl md:text-7xl font-light tracking-tight text-white leading-[1.08]">
             Send letters that{" "}
-            <span className="font-poem italic font-normal text-zinc-200">
+            <span className="font-poem italic font-normal text-zinc-200 drop-shadow-[0_0_25px_rgba(255,255,255,0.18)]">
               breathe
             </span>{" "}
             one line at a time.
           </h1>
 
           <p className="mt-6 max-w-xl text-sm sm:text-base text-zinc-400 leading-relaxed">
-            Whisper turns heartfelt notes, apologies, wishes, and confessions into
-            intimate scroll-reveal experiences. Protect them with a secret
-            passcode or share an open link—completely free, forever.
+            Whisper transforms heartfelt notes, apologies, wishes, and
+            confessions into quiet scroll-reveal experiences. Protect them with
+            a secret passcode or share an open link—completely free, forever.
           </p>
 
-          <div className="mt-10 flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto">
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
             <Link
               href={isLoggedIn ? "/dashboard" : "/register"}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-medium text-zinc-950 hover:bg-zinc-200 transition-all shadow-[0_0_30px_rgba(255,255,255,0.12)]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-medium text-zinc-950 hover:bg-zinc-200 transition-all shadow-[0_0_35px_rgba(255,255,255,0.16)]"
             >
               <span>
                 {isLoggedIn ? "Go to your letters" : "Create your first letter"}
               </span>
               <ArrowRight className="h-4 w-4" />
             </Link>
+
             <Link
               href="/demo"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/70 px-6 py-3.5 text-sm font-medium text-zinc-200 hover:bg-zinc-800 hover:text-white transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/75 px-6 py-3.5 text-sm font-medium text-zinc-200 hover:bg-zinc-800 hover:text-white transition-all"
             >
               <span>Try live experience</span>
             </Link>
+
+            {!isLoggedIn && (
+              <Link
+                href="/login?demo=1"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-800/70 bg-zinc-950/60 px-5 py-3.5 text-sm font-medium text-zinc-300 hover:border-zinc-700 hover:text-white transition-all"
+              >
+                <UserCheck className="h-4 w-4 text-zinc-400" />
+                <span>Demo account</span>
+              </Link>
+            )}
           </div>
 
-          {/* Interactive Visual Preview Mockup */}
-          <div className="mt-16 sm:mt-20 w-full max-w-2xl glass-panel rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-widest text-zinc-500 pb-5 border-b border-zinc-800/70">
-              <span className="flex items-center gap-1.5">
-                <Lock className="h-3 w-3" />
-                whisper.link/l/x8K2mP
-              </span>
-              <span>3 / 4</span>
-            </div>
+          <InteractiveHeroPreview />
+        </section>
 
-            <div className="py-10 sm:py-12 flex flex-col items-center gap-5">
-              <p className="font-poem text-lg sm:text-2xl text-zinc-500/80 blur-[0.4px]">
-                Some words are too delicate for a chat bubble.
-              </p>
-              <p className="font-poem text-lg sm:text-2xl text-zinc-500/90 blur-[0.3px]">
-                They deserve quiet air and unhurried time.
-              </p>
-              <p className="font-poem text-2xl sm:text-3xl text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.22)]">
-                One breath, one scroll, one honest line at a time.
-              </p>
+        {/* Demo Account & Click-to-Autofill Section */}
+        <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-20">
+          <LandingDemoAccessCard isLoggedIn={isLoggedIn} />
+        </section>
 
-              <div className="mt-6 flex flex-col items-center">
-                <span className="font-serif ending-text-gradient text-2xl sm:text-4xl font-bold tracking-[0.18em] uppercase">
-                  Always
-                </span>
-                <div className="w-20 h-[1px] bg-gradient-to-r from-transparent via-zinc-500 to-transparent my-3" />
-                <span className="text-[10px] tracking-widest uppercase text-zinc-500">
-                  with all my sincerity.
-                </span>
-              </div>
-            </div>
+        {/* How It Works */}
+        <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-20">
+          <div className="text-center mb-10">
+            <p className="text-xs uppercase tracking-[0.2em] text-zinc-500 mb-2">
+              Workflow
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-light text-white">
+              From thought to shareable link in under a minute
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <StepCard
+              step="01"
+              title="Sign in or try demo"
+              description="Create a free account or autofill the Demo Account to explore pre-loaded sample letters right away."
+            />
+            <StepCard
+              step="02"
+              title="Compose line by line"
+              description="Write step-by-step or paste multiline text. Customize the greeting, ending serif word, and closing subtitle."
+            />
+            <StepCard
+              step="03"
+              title="Lock or leave open"
+              description="Optionally protect with a passcode hashed via bcrypt and guarded by a 10/min rate limiter."
+            />
+            <StepCard
+              step="04"
+              title="Share & reveal"
+              description="Send your short /l/ link. Recipients scroll or swipe to reveal each line with gentle mobile haptics."
+            />
           </div>
         </section>
 
+        {/* Detailed Engineering & Architecture Diagrams */}
+        <ArchitectureDiagramsSection />
+
         {/* Feature Grid */}
         <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-24">
+          <div className="text-center mb-10">
+            <p className="text-xs uppercase tracking-[0.2em] text-zinc-500 mb-2">
+              Designed for intimacy
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-light text-white">
+              Everything you need, nothing in the way
+            </h2>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             <FeatureCard
               icon={<Feather className="h-5 w-5" />}
@@ -130,7 +171,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-zinc-900/80 py-8 px-4 sm:px-6">
+      <footer className="relative z-10 border-t border-zinc-900/80 py-8 px-4 sm:px-6">
         <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <div className="flex items-center gap-2">
             <span className="text-zinc-300 font-light tracking-wide">
@@ -141,6 +182,12 @@ export default async function HomePage() {
           <div className="flex items-center gap-5">
             <Link href="/demo" className="hover:text-zinc-300 transition-colors">
               Demo
+            </Link>
+            <Link
+              href="/login?demo=1"
+              className="hover:text-zinc-300 transition-colors"
+            >
+              Demo Account
             </Link>
             <Link href="/login" className="hover:text-zinc-300 transition-colors">
               Sign in
@@ -158,6 +205,28 @@ export default async function HomePage() {
   );
 }
 
+function StepCard({
+  step,
+  title,
+  description,
+}: {
+  step: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="glass-panel glass-card-hover rounded-2xl p-6 border border-zinc-800/70">
+      <span className="font-mono text-xs text-zinc-500 tracking-widest">
+        {step}
+      </span>
+      <h3 className="mt-2 text-base font-medium text-white">{title}</h3>
+      <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
+        {description}
+      </p>
+    </div>
+  );
+}
+
 function FeatureCard({
   icon,
   title,
@@ -168,7 +237,7 @@ function FeatureCard({
   description: string;
 }) {
   return (
-    <div className="glass-panel rounded-2xl p-6 flex flex-col gap-3 border border-zinc-800/70">
+    <div className="glass-panel glass-card-hover rounded-2xl p-6 flex flex-col gap-3 border border-zinc-800/70">
       <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/90 text-zinc-200">
         {icon}
       </div>

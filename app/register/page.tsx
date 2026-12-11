@@ -4,8 +4,18 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  Sparkles,
+  User,
+} from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { notifyDatabaseUnavailable } from "@/lib/db-events";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -35,6 +45,14 @@ export default function RegisterPage() {
         }),
       });
 
+      if (res.status === 503) {
+        notifyDatabaseUnavailable(
+          "Supabase database is waking up. Please wait a moment."
+        );
+        setError("Database is starting up — retrying automatically.");
+        return;
+      }
+
       const data = await res.json();
 
       if (!res.ok) {
@@ -42,7 +60,6 @@ export default function RegisterPage() {
         return;
       }
 
-      // Automatically sign in after successful registration
       const signInResult = await signIn("credentials", {
         email: email.trim().toLowerCase(),
         password,
@@ -66,18 +83,52 @@ export default function RegisterPage() {
     <div className="min-h-[100dvh] flex flex-col bg-[#09090b] text-[#fafafa] ambient-glow">
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md mx-auto flex flex-col items-center text-center">
-          <h1 className="text-3xl sm:text-4xl font-light tracking-tight text-white mb-2">
-            begin writing.
-          </h1>
-          <p className="text-zinc-500 text-xs sm:text-sm mb-8">
-            create a free account to write unlimited letters
-          </p>
+        <div className="w-full max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Left Pitch */}
+          <div className="lg:col-span-5 flex flex-col gap-5 text-left px-1">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/70 px-3 py-1 text-xs text-zinc-300">
+              <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
+              Free forever
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-light tracking-tight text-white leading-tight">
+              Give your words a{" "}
+              <span className="font-poem italic text-zinc-200">quiet</span>{" "}
+              room of their own.
+            </h1>
+            <p className="text-sm text-zinc-400 leading-relaxed">
+              Create an account in seconds and start writing intimate
+              scroll-reveal letters.
+            </p>
+            <ul className="space-y-3 text-xs sm:text-sm text-zinc-300 pt-1">
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-4 w-4 text-zinc-400 shrink-0" />
+                <span>Unlimited letters &amp; unique shareable links</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-4 w-4 text-zinc-400 shrink-0" />
+                <span>Optional server-verified passcode protection</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-4 w-4 text-zinc-400 shrink-0" />
+                <span>Edit, pause, or revoke any link anytime</span>
+              </li>
+            </ul>
+          </div>
 
+          {/* Right Form */}
           <form
             onSubmit={handleSubmit}
-            className="w-full glass-panel rounded-2xl p-6 sm:p-8 flex flex-col gap-4 text-left border border-zinc-800/80"
+            className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col gap-4 text-left border border-zinc-800/80 relative overflow-hidden"
           >
+            <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-indigo-500/10 blur-3xl" />
+
+            <div className="mb-2">
+              <h2 className="text-2xl font-light text-white">begin writing.</h2>
+              <p className="text-xs text-zinc-500 mt-1">
+                Create your free Whisper account
+              </p>
+            </div>
+
             <div>
               <label
                 htmlFor="register-name"
@@ -158,7 +209,7 @@ export default function RegisterPage() {
             </div>
 
             {error && (
-              <div className="text-xs px-3.5 py-2.5 rounded-lg border bg-red-950/40 border-red-800/60 text-red-300">
+              <div className="text-xs px-3.5 py-2.5 rounded-xl border bg-red-950/40 border-red-800/60 text-red-300">
                 {error}
               </div>
             )}
@@ -166,7 +217,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-2 w-full py-3 px-5 rounded-xl font-medium text-sm text-zinc-950 bg-white hover:bg-zinc-200 disabled:opacity-40 transition-all flex items-center justify-center gap-2"
+              className="mt-2 w-full py-3.5 px-5 rounded-xl font-medium text-sm text-zinc-950 bg-white hover:bg-zinc-200 disabled:opacity-40 transition-all flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(255,255,255,0.12)]"
             >
               {isLoading ? (
                 <>
@@ -181,15 +232,23 @@ export default function RegisterPage() {
               )}
             </button>
 
-            <p className="pt-3 border-t border-zinc-800/60 text-center text-xs text-zinc-400">
-              Already have an account?{" "}
+            <div className="pt-3 border-t border-zinc-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
+              <span>
+                Already have an account?{" "}
+                <Link
+                  href="/login"
+                  className="text-white underline underline-offset-4 hover:text-zinc-200"
+                >
+                  Sign in
+                </Link>
+              </span>
               <Link
                 href="/login"
-                className="text-white underline underline-offset-4 hover:text-zinc-200"
+                className="text-zinc-400 hover:text-white transition-colors"
               >
-                Sign in
+                Use Demo Account &rarr;
               </Link>
-            </p>
+            </div>
           </form>
         </div>
       </main>

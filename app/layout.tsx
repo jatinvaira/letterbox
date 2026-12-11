@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Cinzel_Decorative, Cormorant_Garamond } from "next/font/google";
 import { AuthProvider } from "@/components/AuthProvider";
+import { DatabaseStatusGuard } from "@/components/DatabaseStatusGuard";
 import "./globals.css";
 
 const inter = Inter({
@@ -49,7 +50,10 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${cinzel.variable} ${cormorant.variable} font-sans bg-[#09090b] text-[#fafafa] antialiased min-h-screen min-h-[100dvh] selection:bg-white/20 selection:text-white`}
       >
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <DatabaseStatusGuard />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

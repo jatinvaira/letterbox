@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import { getAuthSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseUnavailableError, prisma } from "@/lib/prisma";
 import { serializeLetter } from "@/lib/letters";
 import { Navbar } from "@/components/Navbar";
 import { DashboardClient } from "@/components/DashboardClient";
+import { DatabaseWakingFallback } from "@/components/DatabaseWakingFallback";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +14,20 @@ export default async function DashboardPage() {
     redirect("/login?callbackUrl=/dashboard");
   }
 
-  const letters = await prisma.letter.findMany({
-    where: { userId: session.user.id },
-    orderBy: { updatedAt: "desc" },
-  });
+  let letters;
+  let dbUnavailable = false;
+  try {
+    letters = await prisma.letter.findMany({
+      where: { userId: session.user.id },
+      orderBy: { updatedAt: "desc" },
+    });
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      dbUnavailable = true;
+    } else {
+      throw error;
+    }
+  }
 
   const displayName =
     session.user.name ||
@@ -27,10 +38,14 @@ export default async function DashboardPage() {
     <div className="min-h-[100dvh] flex flex-col bg-[#09090b] text-[#fafafa] ambient-glow">
       <Navbar />
       <main className="flex-1">
-        <DashboardClient
-          initialLetters={letters.map(serializeLetter)}
-          userName={displayName}
-        />
+        {dbUnavailable || !letters ? (
+          <DatabaseWakingFallback />
+        ) : (
+          <DashboardClient
+            initialLetters={letters.map(serializeLetter)}
+            userName={displayName}
+          />
+        )}
       </main>
     </div>
   );

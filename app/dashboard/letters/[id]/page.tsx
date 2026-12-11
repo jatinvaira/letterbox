@@ -1,9 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { getAuthSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseUnavailableError, prisma } from "@/lib/prisma";
 import { serializeLetter } from "@/lib/letters";
 import { Navbar } from "@/components/Navbar";
 import { LetterEditor } from "@/components/LetterEditor";
+import { DatabaseWakingFallback } from "@/components/DatabaseWakingFallback";
 
 export const dynamic = "force-dynamic";
 
@@ -21,14 +22,24 @@ export default async function EditLetterPage({
     redirect(`/login?callbackUrl=/dashboard/letters/${params.id}`);
   }
 
-  const letter = await prisma.letter.findFirst({
-    where: {
-      id: params.id,
-      userId: session.user.id,
-    },
-  });
+  let letter = null;
+  let dbUnavailable = false;
+  try {
+    letter = await prisma.letter.findFirst({
+      where: {
+        id: params.id,
+        userId: session.user.id,
+      },
+    });
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      dbUnavailable = true;
+    } else {
+      throw error;
+    }
+  }
 
-  if (!letter) {
+  if (!dbUnavailable && !letter) {
     notFound();
   }
 
@@ -36,11 +47,15 @@ export default async function EditLetterPage({
     <div className="min-h-[100dvh] flex flex-col bg-[#09090b] text-[#fafafa] ambient-glow">
       <Navbar />
       <main className="flex-1">
-        <LetterEditor
-          mode="edit"
-          initialLetter={serializeLetter(letter)}
-          justCreated={searchParams.created === "1"}
-        />
+        {dbUnavailable || !letter ? (
+          <DatabaseWakingFallback />
+        ) : (
+          <LetterEditor
+            mode="edit"
+            initialLetter={serializeLetter(letter)}
+            justCreated={searchParams.created === "1"}
+          />
+        )}
       </main>
     </div>
   );

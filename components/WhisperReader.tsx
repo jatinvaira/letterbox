@@ -13,6 +13,7 @@ import {
   RotateCcw,
   ChevronUp,
 } from "lucide-react";
+import { notifyDatabaseUnavailable } from "@/lib/db-events";
 
 export interface WhisperReaderProps {
   slug?: string;
@@ -130,7 +131,12 @@ export function WhisperReader({
 
       const data = await res.json();
 
-      if (res.status === 429) {
+      if (res.status === 503) {
+        notifyDatabaseUnavailable(
+          "Database is waking up. Please wait while Supabase boots..."
+        );
+        setErrorMessage("Database is waking up — retrying automatically.");
+      } else if (res.status === 429) {
         const waitTime = data.retryAfter || 60;
         setRateLimitSeconds(waitTime);
         setErrorMessage(

@@ -43,10 +43,11 @@
    ```
    Update `NEXTAUTH_SECRET` in `.env` with a secure random string (e.g. `openssl rand -base64 32`).
 
-3. **Initialize the local SQLite database**:
+3. **Push the database schema**:
    ```bash
    npx prisma db push
    ```
+   *(Configured for PostgreSQL with `DATABASE_URL` and `DIRECT_URL`. For local-only SQLite without Postgres, change `provider = "postgresql"` to `"sqlite"` and remove `directUrl` in `prisma/schema.prisma`, then set `DATABASE_URL="file:./dev.db"`.)*
 
 4. **Start the development server**:
    ```bash
@@ -58,19 +59,17 @@
 
 ## Production Deployment (Vercel + PostgreSQL)
 
-SQLite is configured by default for effortless local development. To deploy to **Vercel** (or any serverless platform):
-
-1. Provision a free PostgreSQL database (e.g. [Neon](https://neon.tech/), [Supabase](https://supabase.com/), or Vercel Postgres).
-2. In [`prisma/schema.prisma`](prisma/schema.prisma), change `provider = "sqlite"` to `provider = "postgresql"`.
-3. Set the environment variables in your hosting dashboard:
-   - `DATABASE_URL`: Your PostgreSQL connection string
-   - `NEXTAUTH_SECRET`: A strong 32+ character random secret
+1. Provision a free PostgreSQL database (e.g. [Supabase](https://supabase.com/), [Neon](https://neon.tech/), or Vercel Postgres).
+2. Set the environment variables in your hosting dashboard:
+   - `DATABASE_URL`: Pooled runtime PostgreSQL connection string (e.g., Supabase port `6543` with `?pgbouncer=true`)
+   - `DIRECT_URL`: Direct/session PostgreSQL connection string (e.g., Supabase port `5432`, or same as `DATABASE_URL` if not using PgBouncer)
+   - `NEXTAUTH_SECRET`: A strong 32+ character random secret (`openssl rand -base64 32`)
    - `NEXTAUTH_URL`: Your production URL (e.g. `https://your-app.vercel.app`)
-4. Push the schema to production:
+3. Push the schema to production:
    ```bash
    npx prisma db push
    ```
-5. Deploy (`npm run build` automatically runs `prisma generate && next build`).
+4. Deploy (`npm run build` automatically runs `prisma generate && next build`).
 
 ---
 

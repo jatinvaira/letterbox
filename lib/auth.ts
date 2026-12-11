@@ -2,7 +2,8 @@ import type { NextAuthOptions } from "next-auth";
 import { getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseUnavailableError, prisma } from "@/lib/prisma";
+import { DEMO_ACCOUNT, ensureDemoAccount } from "@/lib/demo-account";
 
 export const authOptions: NextAuthOptions = {
   session: {
@@ -27,24 +28,35 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        const user = await prisma.user.findUnique({
-          where: { email },
-        });
+        try {
+          if (email === DEMO_ACCOUNT.email) {
+            await ensureDemoAccount();
+          }
 
-        if (!user) {
-          return null;
+          const user = await prisma.user.findUnique({
+            where: { email },
+          });
+
+          if (!user) {
+            return null;
+          }
+
+          const isValid = await bcrypt.compare(password, user.passwordHash);
+          if (!isValid) {
+            return null;
+          }
+
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name ?? undefined,
+          };
+        } catch (error) {
+          if (isDatabaseUnavailableError(error)) {
+            throw new Error("DATABASE_UNAVAILABLE");
+          }
+          throw error;
         }
-
-        const isValid = await bcrypt.compare(password, user.passwordHash);
-        if (!isValid) {
-          return null;
-        }
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name ?? undefined,
-        };
       },
     }),
   ],

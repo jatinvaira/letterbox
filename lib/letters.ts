@@ -90,6 +90,12 @@ export function serializeLetter(letter: Letter): LetterDTO {
   };
 }
 
+export const DEMO_CREDENTIALS = {
+  name: "Demo Writer",
+  email: "demo@whisper.app",
+  password: "WhisperDemo123!",
+} as const;
+
 export const DEMO_LETTER = {
   title: "A Quiet Note",
   greeting: "hello.",

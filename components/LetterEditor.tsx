@@ -22,6 +22,7 @@ import {
   List,
 } from "lucide-react";
 import type { LetterDTO } from "@/lib/letters";
+import { notifyDatabaseUnavailable } from "@/lib/db-events";
 
 interface LetterEditorProps {
   mode: "create" | "edit";
@@ -204,6 +205,14 @@ export function LetterEditor({
       });
 
       const data = await res.json();
+
+      if (res.status === 503) {
+        notifyDatabaseUnavailable(
+          "Database is waking up. Please wait while Supabase boots..."
+        );
+        setError("Database is starting up — retrying automatically.");
+        return;
+      }
 
       if (!res.ok) {
         setError(data.error || "Could not save letter.");

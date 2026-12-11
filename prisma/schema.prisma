@@ -1,15 +1,16 @@
 // Prisma schema for Whisper SaaS
-// Local development defaults to SQLite (file:./dev.db).
-// For production on Vercel with PostgreSQL (Neon, Supabase, Vercel Postgres),
-// change `provider = "sqlite"` to `provider = "postgresql"` and set DATABASE_URL.
+// Configured for PostgreSQL (Neon, Supabase, Vercel Postgres, or local Postgres).
+// For local-only SQLite testing without Postgres, change `provider = "postgresql"`
+// to `provider = "sqlite"` and set DATABASE_URL="file:./dev.db".
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {

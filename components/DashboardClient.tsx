@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Eye,
   Feather,
+  Link2,
   Lock,
   PauseCircle,
   PlayCircle,
@@ -18,6 +19,7 @@ import {
   Unlock,
 } from "lucide-react";
 import type { LetterDTO } from "@/lib/letters";
+import { notifyDatabaseUnavailable } from "@/lib/db-events";
 
 interface DashboardClientProps {
   initialLetters: LetterDTO[];
@@ -75,6 +77,10 @@ export function DashboardClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isPublished: !letter.isPublished }),
       });
+      if (res.status === 503) {
+        notifyDatabaseUnavailable("Database is waking up. Please retry in a moment.");
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         setLetters((prev) =>
@@ -91,6 +97,10 @@ export function DashboardClient({
     setBusyId(id);
     try {
       const res = await fetch(`/api/letters/${id}`, { method: "DELETE" });
+      if (res.status === 503) {
+        notifyDatabaseUnavailable("Database is waking up. Please retry in a moment.");
+        return;
+      }
       if (res.ok) {
         setLetters((prev) => prev.filter((item) => item.id !== id));
         setConfirmDeleteId(null);
@@ -124,29 +134,44 @@ export function DashboardClient({
 
       {/* Stats Strip */}
       <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
-        <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/70">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-            Letters
-          </p>
-          <p className="mt-1 text-2xl sm:text-3xl font-light text-white">
-            {letters.length}
-          </p>
+        <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/70 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+              Letters
+            </p>
+            <p className="mt-1 text-2xl sm:text-3xl font-light text-white">
+              {letters.length}
+            </p>
+          </div>
+          <div className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/80 text-zinc-400">
+            <Feather className="h-4 w-4" />
+          </div>
         </div>
-        <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/70">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-            Active Links
-          </p>
-          <p className="mt-1 text-2xl sm:text-3xl font-light text-white">
-            {activeCount}
-          </p>
+        <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/70 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+              Active Links
+            </p>
+            <p className="mt-1 text-2xl sm:text-3xl font-light text-white">
+              {activeCount}
+            </p>
+          </div>
+          <div className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/80 text-zinc-400">
+            <Link2 className="h-4 w-4" />
+          </div>
         </div>
-        <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/70">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-            Total Reads
-          </p>
-          <p className="mt-1 text-2xl sm:text-3xl font-light text-white">
-            {totalViews}
-          </p>
+        <div className="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/70 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+              Total Reads
+            </p>
+            <p className="mt-1 text-2xl sm:text-3xl font-light text-white">
+              {totalViews}
+            </p>
+          </div>
+          <div className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/80 text-zinc-400">
+            <Eye className="h-4 w-4" />
+          </div>
         </div>
       </div>
 
@@ -194,7 +219,7 @@ export function DashboardClient({
           {filteredLetters.map((letter) => (
             <article
               key={letter.id}
-              className="glass-panel rounded-2xl p-5 sm:p-6 border border-zinc-800/80 flex flex-col justify-between gap-5"
+              className="glass-panel glass-card-hover rounded-2xl p-5 sm:p-6 border border-zinc-800/80 flex flex-col justify-between gap-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">

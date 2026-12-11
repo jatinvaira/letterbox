@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseUnavailableError, prisma } from "@/lib/prisma";
 import { getAuthSession } from "@/lib/auth";
 import {
   generateLetterSlug,
@@ -14,14 +14,24 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const letters = await prisma.letter.findMany({
-    where: { userId: session.user.id },
-    orderBy: { updatedAt: "desc" },
-  });
+  try {
+    const letters = await prisma.letter.findMany({
+      where: { userId: session.user.id },
+      orderBy: { updatedAt: "desc" },
+    });
 
-  return NextResponse.json({
-    letters: letters.map(serializeLetter),
-  });
+    return NextResponse.json({
+      letters: letters.map(serializeLetter),
+    });
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { error: "Database is waking up. Please wait a moment." },
+        { status: 503 }
+      );
+    }
+    throw error;
+  }
 }
 
 export async function POST(request: Request) {
@@ -43,38 +53,52 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: firstIssue }, { status: 400 });
   }
 
-  const data = parsed.data;
-  const passcodeHash =
-    data.passcode && data.passcode.length > 0
-      ? await bcrypt.hash(data.passcode, 10)
-      : null;
+  try {
+    const data = parsed.data;
+    const passcodeHash =
+      data.passcode && data.passcode.length > 0
+        ? await bcrypt.hash(data.passcode, 10)
+        : null;
 
-  let slug = generateLetterSlug();
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const existing = await prisma.letter.findUnique({
-      where: { slug },
-      select: { id: true },
+    let slug = generateLetterSlug();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const existing = await prisma.letter.findUnique({
+        where: { slug },
+        select: { id: true },
+      });
+      if (!existing) break;
+      slug = generateLetterSlug();
+    }
+
+    const letter = await prisma.letter.create({
+      data: {
+        slug,
+        title: data.title,
+        greeting: data.greeting || "hello.",
+        linesJson: JSON.stringify(data.lines),
+        endingWord: data.endingWord,
+        endingSubtitle: data.endingSubtitle ?? "",
+        passcodeHash,
+        isPublished: data.isPublished,
+        userId: session.user.id,
+      },
     });
-    if (!existing) break;
-    slug = generateLetterSlug();
+
+    return NextResponse.json(
+      { letter: serializeLetter(letter) },
+      { status: 201 }
+    );
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { error: "Database is waking up. Please wait a moment and retry." },
+        { status: 503 }
+      );
+    }
+    console.error("Create letter error:", error);
+    return NextResponse.json(
+      { error: "Could not save letter." },
+      { status: 500 }
+    );
   }
-
-  const letter = await prisma.letter.create({
-    data: {
-      slug,
-      title: data.title,
-      greeting: data.greeting || "hello.",
-      linesJson: JSON.stringify(data.lines),
-      endingWord: data.endingWord,
-      endingSubtitle: data.endingSubtitle ?? "",
-      passcodeHash,
-      isPublished: data.isPublished,
-      userId: session.user.id,
-    },
-  });
-
-  return NextResponse.json(
-    { letter: serializeLetter(letter) },
-    { status: 201 }
-  );
 }

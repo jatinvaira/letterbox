@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lock } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseUnavailableError, prisma } from "@/lib/prisma";
 import { parseLinesJson } from "@/lib/letters";
 import { WhisperReader } from "@/components/WhisperReader";
+import { DatabaseWakingFallback } from "@/components/DatabaseWakingFallback";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +22,27 @@ interface SharePageProps {
 }
 
 export default async function ShareLetterPage({ params }: SharePageProps) {
-  const letter = await prisma.letter.findUnique({
-    where: { slug: params.slug },
-  });
+  let letter = null;
+  let dbUnavailable = false;
+  try {
+    letter = await prisma.letter.findUnique({
+      where: { slug: params.slug },
+    });
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      dbUnavailable = true;
+    } else {
+      throw error;
+    }
+  }
+
+  if (dbUnavailable) {
+    return (
+      <main className="min-h-[100dvh] w-full flex flex-col items-center justify-center p-6 bg-[#09090b] text-[#fafafa] ambient-glow">
+        <DatabaseWakingFallback />
+      </main>
+    );
+  }
 
   if (!letter || !letter.isPublished) {
     return (

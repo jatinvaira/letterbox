@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseUnavailableError, prisma } from "@/lib/prisma";
 import { parseLinesJson } from "@/lib/letters";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
 
@@ -92,6 +92,15 @@ export async function POST(request: Request, { params }: RouteContext) {
       { status: 200, headers }
     );
   } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Database is waking up. Please wait a moment and try again.",
+        },
+        { status: 503 }
+      );
+    }
     console.error("Letter unlock error:", error);
     return NextResponse.json(
       { success: false, error: "Internal server error." },
