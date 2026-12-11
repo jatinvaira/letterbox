@@ -64,6 +64,7 @@ export default function DemoPage() {
         initialEndingSubtitle={DEMO_LETTER.endingSubtitle}
         demoPasscodeHint={DEMO_LETTER.passcodeHint}
         onDemoUnlock={handleDemoUnlock}
+        hasFloatingHeader={true}
       />
     </div>
   );

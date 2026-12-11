@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
-import { Feather, LogOut, LayoutDashboard, ArrowRight } from "lucide-react";
+import { Feather, LogOut, LayoutDashboard, ArrowRight, Github } from "lucide-react";
 
 export function Navbar() {
   const { data: session, status } = useSession();
@@ -27,6 +27,16 @@ export function Navbar() {
           >
             Live Demo
           </Link>
+          <a
+            href="https://github.com/jatinvaira/letterbox"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-zinc-400 hover:text-white transition-colors"
+            title="View source on GitHub"
+          >
+            <Github className="h-4 w-4" />
+            <span className="text-xs">GitHub</span>
+          </a>
 
           {status === "loading" ? (
             <div className="h-9 w-28 rounded-xl bg-zinc-900 animate-pulse" />

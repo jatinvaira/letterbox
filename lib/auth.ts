@@ -74,9 +74,32 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
 };
 
 export async function getAuthSession() {
-  return getServerSession(authOptions);
+  if (
+    process.env.NODE_ENV === "production" &&
+    !process.env.NEXTAUTH_SECRET &&
+    !process.env.AUTH_SECRET
+  ) {
+    console.warn(
+      "[auth] NEXTAUTH_SECRET (or AUTH_SECRET) is not set in production."
+    );
+    return null;
+  }
+  try {
+    return await getServerSession(authOptions);
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "digest" in error &&
+      (error as { digest?: string }).digest === "DYNAMIC_SERVER_USAGE"
+    ) {
+      throw error;
+    }
+    console.error("[auth] Failed to read server session:", error);
+    return null;
+  }
 }

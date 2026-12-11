@@ -19,7 +19,6 @@ import {
   RotateCcw,
   Server,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   UserCheck,
 } from "lucide-react";
@@ -432,129 +431,171 @@ export function ArchitectureDiagramsSection() {
         </p>
       </div>
 
-      {/* 1. System Architecture Diagram */}
+      {/* 1. High-Level System Design Diagram */}
       <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-zinc-800/80">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-zinc-800/70">
           <div>
-            <h3 className="text-base font-medium text-white">
-              System Architecture
+            <h3 className="text-base sm:text-lg font-medium text-white">
+              High-Level System Design Diagram
             </h3>
             <p className="text-xs text-zinc-400">
-              End-to-end request flow across client UI, Next.js API tier, and
-              Supabase PostgreSQL
+              Multi-tier serverless architecture separating author management,
+              zero-leakage public reads, rate-limited unlock, and pooled DB access
             </p>
           </div>
           <span className="text-[11px] font-mono text-zinc-500">
-            Next.js 14 &bull; Prisma &bull; Supabase
+            Vercel Edge + Serverless &bull; Supabase PostgreSQL
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-11 gap-4 items-center">
-          {/* Client Layer */}
-          <div className="lg:col-span-3 rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-medium text-sky-300">
-              <Smartphone className="h-4 w-4" />
-              <span>Client &amp; SSR Layer</span>
+        {/* Visual Multi-Tier System Design SVG + Nodes */}
+        <div className="space-y-4">
+          {/* Tier 1: Actors / Clients */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-sky-500/25 bg-sky-950/10 p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-sky-300">
+                  Author Client (Browser / Mobile)
+                </span>
+                <span className="font-mono text-[10px] text-sky-400/80">
+                  HTTPS + JWT Cookie
+                </span>
+              </div>
+              <p className="text-xs text-zinc-400">
+                Signs up/in via NextAuth, writes letters in live-preview
+                composer, toggles passcodes, pauses/deletes links from{" "}
+                <code className="text-zinc-200">/dashboard</code>.
+              </p>
             </div>
-            <div className="space-y-1.5 text-xs text-zinc-400">
-              <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-2.5 py-1.5">
-                <span className="text-zinc-200">WhisperReader</span> (scroll,
-                swipe, haptics)
+
+            <div className="rounded-2xl border border-amber-500/25 bg-amber-950/10 p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-amber-300">
+                  Recipient Client (Shareable Link)
+                </span>
+                <span className="font-mono text-[10px] text-amber-400/80">
+                  HTTPS /l/[slug]
+                </span>
               </div>
-              <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-2.5 py-1.5">
-                <span className="text-zinc-200">Dashboard &amp; Composer</span>{" "}
-                (live preview)
+              <p className="text-xs text-zinc-400">
+                Opens unique URL. Unlocks passcode gate if protected, then
+                reveals lines via swipe, wheel, keyboard, and haptic feedback.
+              </p>
+            </div>
+          </div>
+
+          {/* Downward Flow Arrows */}
+          <div className="grid grid-cols-2 gap-4 py-1">
+            <div className="flex flex-col items-center text-[10px] font-mono text-zinc-500">
+              <span>REST JSON &bull; Session Auth</span>
+              <span className="text-zinc-600">&darr;</span>
+            </div>
+            <div className="flex flex-col items-center text-[10px] font-mono text-zinc-500">
+              <span>SSR Metadata &bull; POST /unlock</span>
+              <span className="text-zinc-600">&darr;</span>
+            </div>
+          </div>
+
+          {/* Tier 2: Next.js 14 Application & Security Layer */}
+          <div className="rounded-2xl border border-violet-500/25 bg-violet-950/10 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-violet-300">
+                <Server className="h-4 w-4" />
+                <span>Next.js 14 App Router (SSR + Serverless API Tier)</span>
               </div>
-              <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-2.5 py-1.5">
-                <span className="text-zinc-200">DatabaseStatusGuard</span> (auto
-                wake-up)
+              <span className="font-mono text-[10px] text-violet-300/70">
+                Node.js Runtime &bull; TypeScript Strict
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/75 p-3">
+                <p className="font-medium text-zinc-200">Auth &amp; RBAC</p>
+                <p className="text-zinc-400 mt-1">
+                  NextAuth Credentials, JWT HTTP-only session, per-user{" "}
+                  <code className="text-zinc-300">userId</code> ownership checks.
+                </p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/75 p-3">
+                <p className="font-medium text-zinc-200">Rate Limiter</p>
+                <p className="text-zinc-400 mt-1">
+                  In-memory sliding window (10 attempts/min per IP+slug) with{" "}
+                  <code className="text-zinc-300">429 Retry-After</code>.
+                </p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/75 p-3">
+                <p className="font-medium text-zinc-200">Validation &amp; Crypto</p>
+                <p className="text-zinc-400 mt-1">
+                  Zod schema enforcement +{" "}
+                  <code className="text-zinc-300">bcryptjs</code> password &amp;
+                  passcode hashing.
+                </p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/75 p-3">
+                <p className="font-medium text-zinc-200">Health &amp; Recovery</p>
+                <p className="text-zinc-400 mt-1">
+                  <code className="text-zinc-300">/api/health</code> 4.5s probe +{" "}
+                  <code className="text-zinc-300">DatabaseStatusGuard</code>{" "}
+                  auto-polling overlay.
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Arrow 1 */}
-          <div className="hidden lg:flex lg:col-span-1 justify-center">
-            <svg viewBox="0 0 60 24" className="w-12 h-6 text-zinc-600">
-              <line
-                x1="4"
-                y1="12"
-                x2="50"
-                y2="12"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeDasharray="3 3"
-              />
-              <polyline
-                points="44,6 52,12 44,18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-            </svg>
+          {/* Downward Flow Arrow to ORM & DB */}
+          <div className="flex flex-col items-center text-[10px] font-mono text-zinc-500 py-1">
+            <span>Prisma ORM &bull; TLS Encrypted Postgres Wire Protocol</span>
+            <span className="text-zinc-600">&darr;</span>
           </div>
 
-          {/* API & Security Layer */}
-          <div className="lg:col-span-3 rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-medium text-violet-300">
-              <Server className="h-4 w-4" />
-              <span>API &amp; Security Tier</span>
+          {/* Tier 3: Connection Pooling & Persistence Layer */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            <div className="md:col-span-5 rounded-2xl border border-zinc-800 bg-zinc-950/80 p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-zinc-200">
+                  Connection Routing (Prisma)
+                </span>
+                <span className="font-mono text-[10px] text-zinc-500">
+                  Dual URL
+                </span>
+              </div>
+              <div className="space-y-2 text-xs">
+                <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/60 px-3 py-2 flex items-center justify-between">
+                  <span className="text-zinc-300 font-mono">DATABASE_URL</span>
+                  <span className="text-emerald-300 font-mono text-[11px]">
+                    PgBouncer :6543
+                  </span>
+                </div>
+                <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/60 px-3 py-2 flex items-center justify-between">
+                  <span className="text-zinc-300 font-mono">DIRECT_URL</span>
+                  <span className="text-sky-300 font-mono text-[11px]">
+                    Direct Session :5432
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="space-y-1.5 text-xs text-zinc-400">
-              <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-2.5 py-1.5">
-                <span className="text-zinc-200">NextAuth.js</span> (JWT
-                sessions)
-              </div>
-              <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-2.5 py-1.5">
-                <span className="text-zinc-200">Rate Limiter</span> (10 req/min
-                per IP+slug)
-              </div>
-              <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-2.5 py-1.5">
-                <span className="text-zinc-200">Zod + bcryptjs</span>{" "}
-                validation &amp; hash
-              </div>
-            </div>
-          </div>
 
-          {/* Arrow 2 */}
-          <div className="hidden lg:flex lg:col-span-1 justify-center">
-            <svg viewBox="0 0 60 24" className="w-12 h-6 text-zinc-600">
-              <line
-                x1="4"
-                y1="12"
-                x2="50"
-                y2="12"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeDasharray="3 3"
-              />
-              <polyline
-                points="44,6 52,12 44,18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-            </svg>
-          </div>
-
-          {/* Data Layer */}
-          <div className="lg:col-span-3 rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-medium text-emerald-300">
-              <Database className="h-4 w-4" />
-              <span>Prisma + Supabase Postgres</span>
+            <div className="hidden md:flex md:col-span-1 items-center justify-center text-zinc-600 font-mono text-sm">
+              &rarr;
             </div>
-            <div className="space-y-1.5 text-xs text-zinc-400">
-              <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-2.5 py-1.5">
-                <span className="text-zinc-200">DATABASE_URL</span> (PgBouncer
-                :6543 runtime)
+
+            <div className="md:col-span-6 rounded-2xl border border-emerald-500/25 bg-emerald-950/10 p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 text-xs font-medium text-emerald-300">
+                  <Database className="h-4 w-4" />
+                  <span>Supabase Managed PostgreSQL</span>
+                </div>
+                <span className="font-mono text-[10px] text-emerald-400/80">
+                  ACID Persistence
+                </span>
               </div>
-              <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-2.5 py-1.5">
-                <span className="text-zinc-200">DIRECT_URL</span> (Session :5432
-                schema sync)
-              </div>
-              <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-2.5 py-1.5">
-                <span className="text-zinc-200">/api/health</span> (SELECT 1
-                cold-boot probe)
-              </div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Stores <code className="text-zinc-200">User</code> accounts,{" "}
+                <code className="text-zinc-200">Letter</code> payloads, bcrypt
+                hashes, unique <code className="text-zinc-200">slug</code>{" "}
+                indexes, publish toggles, and atomic{" "}
+                <code className="text-zinc-200">viewCount</code> increments.
+              </p>
             </div>
           </div>
         </div>
@@ -712,31 +753,92 @@ export function ArchitectureDiagramsSection() {
         </div>
       </div>
 
-      {/* 4. Tech Stack Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { name: "Next.js 14", role: "App Router & SSR" },
-          { name: "TypeScript", role: "Strict End-to-End Types" },
-          { name: "Prisma + Supabase", role: "PostgreSQL + PgBouncer" },
-          { name: "NextAuth.js", role: "JWT Credentials Auth" },
-          { name: "Framer Motion", role: "Scroll-Reveal Physics" },
-          { name: "Tailwind CSS", role: "Obsidian Glass UI" },
-          { name: "bcryptjs", role: "Auth & Passcode Hashing" },
-          { name: "Zod", role: "Runtime API Validation" },
-        ].map((tech) => (
-          <div
-            key={tech.name}
-            className="glass-panel rounded-2xl p-4 border border-zinc-800/70 flex flex-col gap-1"
-          >
-            <div className="flex items-center gap-2">
-              <KeyRound className="h-3.5 w-3.5 text-zinc-500" />
-              <span className="text-sm font-medium text-white">
-                {tech.name}
-              </span>
-            </div>
-            <span className="text-xs text-zinc-500">{tech.role}</span>
+      {/* 4. Tech Stack & ATS Engineering Matrix */}
+      <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-zinc-800/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-zinc-800/70">
+          <div>
+            <h3 className="text-base sm:text-lg font-medium text-white">
+              Tech Stack &amp; Engineering Capabilities
+            </h3>
+            <p className="text-xs text-zinc-400">
+              Full-stack technologies, security primitives, and cloud
+              architecture powering Whisper
+            </p>
           </div>
-        ))}
+          <span className="text-[11px] font-mono text-zinc-500">
+            Production SaaS Stack
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              category: "Frontend & UI/UX",
+              items: [
+                "Next.js 14 (App Router)",
+                "React 18 & TypeScript",
+                "Server Components (SSR)",
+                "Tailwind CSS",
+                "Framer Motion",
+                "Lenis Smooth Scroll",
+                "Responsive Mobile-First UI",
+              ],
+            },
+            {
+              category: "Backend & APIs",
+              items: [
+                "Node.js Runtime",
+                "RESTful API Route Handlers",
+                "Zod Schema Validation",
+                "Sliding-Window Rate Limiting",
+                "Health Check Telemetry",
+                "Graceful Cold-Start Recovery",
+              ],
+            },
+            {
+              category: "Auth & Security",
+              items: [
+                "NextAuth.js (Auth.js)",
+                "Stateless JWT Sessions",
+                "HTTP-Only Signed Cookies",
+                "bcryptjs Password Hashing",
+                "Ownership Access Control",
+                "Zero-Leakage SSR Gate",
+              ],
+            },
+            {
+              category: "Database & Cloud",
+              items: [
+                "PostgreSQL (Supabase)",
+                "Prisma ORM",
+                "PgBouncer Connection Pooling",
+                "Relational Modeling (1:N)",
+                "Vercel Serverless Hosting",
+                "Git CI/CD Workflow",
+              ],
+            },
+          ].map((group) => (
+            <div
+              key={group.category}
+              className="rounded-2xl border border-zinc-800/80 bg-zinc-950/65 p-4 flex flex-col gap-3"
+            >
+              <div className="flex items-center gap-2 text-xs font-medium text-zinc-200">
+                <KeyRound className="h-3.5 w-3.5 text-zinc-400" />
+                <span>{group.category}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {group.items.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 text-[11px] text-zinc-300"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -665,7 +665,10 @@ export function LetterEditor({
               </div>
             )}
 
-            <div className="w-full py-6 flex flex-col items-center gap-3.5 max-h-80 overflow-y-auto no-scrollbar">
+            <div
+              data-lenis-prevent
+              className="w-full py-6 flex flex-col items-center gap-3.5 max-h-80 overflow-y-auto no-scrollbar"
+            >
               {previewLines.length === 0 ? (
                 <p className="text-xs text-zinc-600 italic py-6">
                   Your lines will appear here as you write...

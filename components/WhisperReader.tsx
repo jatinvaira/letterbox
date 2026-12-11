@@ -31,6 +31,7 @@ export interface WhisperReaderProps {
     error?: string;
   }>;
   trackView?: boolean;
+  hasFloatingHeader?: boolean;
 }
 
 export function WhisperReader({
@@ -43,6 +44,7 @@ export function WhisperReader({
   demoPasscodeHint,
   onDemoUnlock,
   trackView = false,
+  hasFloatingHeader = false,
 }: WhisperReaderProps) {
   // Authentication / Unlock state
   const [passcode, setPasscode] = useState("");
@@ -286,7 +288,11 @@ export function WhisperReader({
   };
 
   return (
-    <main className="relative w-full min-h-[100dvh] flex flex-col items-center justify-between p-4 sm:p-6 md:p-8 bg-[#09090b] text-[#fafafa] selection:bg-zinc-800 selection:text-white ambient-glow select-none">
+    <main
+      className={`relative w-full min-h-[100dvh] flex flex-col items-center justify-between p-4 sm:p-6 md:p-8 bg-[#09090b] text-[#fafafa] selection:bg-zinc-800 selection:text-white ambient-glow select-none ${
+        hasFloatingHeader ? "pt-16 sm:pt-20 md:pt-20" : ""
+      }`}
+    >
       <AnimatePresence mode="wait">
         {!isUnlocked ? (
           <div

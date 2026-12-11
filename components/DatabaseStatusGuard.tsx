@@ -333,7 +333,10 @@ export function DatabaseStatusGuard() {
                     Live Status Updates
                   </span>
                 </div>
-                <ul className="space-y-2 max-h-36 overflow-y-auto no-scrollbar">
+                <ul
+                  data-lenis-prevent
+                  className="space-y-2 max-h-36 overflow-y-auto no-scrollbar"
+                >
                   {updates.map((u) => (
                     <li
                       key={u.id}

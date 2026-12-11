@@ -20,13 +20,26 @@
 
 ---
 
-## Tech Stack
+## Tech Stack & Engineering Keywords
 
-- **Framework**: [Next.js 14](https://nextjs.org/) (App Router, Server Components, Route Handlers)
-- **Language**: TypeScript
-- **Styling & Animation**: Tailwind CSS, Framer Motion, Lucide Icons
-- **Database & ORM**: Prisma ORM (SQLite for zero-config local development; PostgreSQL-ready for production)
-- **Authentication & Validation**: NextAuth.js (`CredentialsProvider`), `bcryptjs`, Zod
+- **Frontend & UI/UX**: Next.js 14 (App Router), React 18, TypeScript, Server Components (SSR), Tailwind CSS, Framer Motion, Lenis Smooth Scroll, Lucide Icons, Responsive Mobile-First Design
+- **Backend & APIs**: Node.js, RESTful API Route Handlers, Zod Schema Validation, Sliding-Window Rate Limiting (`10 req/min`), Health Check Telemetry (`/api/health`), Cold-Start Recovery Overlay
+- **Authentication & Security**: NextAuth.js (Auth.js), Stateless JWT Sessions, HTTP-Only Signed Cookies, `bcryptjs` Password & Passcode Hashing, Per-User Ownership Authorization, Zero-Leakage SSR Gate
+- **Database & Cloud DevOps**: PostgreSQL (Supabase), Prisma ORM, PgBouncer Connection Pooling (`DATABASE_URL` `:6543` + `DIRECT_URL` `:5432`), Relational Schema Modeling (`1:N` with Cascade Delete), Vercel Serverless Deployment
+
+---
+
+## System Design
+
+```mermaid
+flowchart TD
+    Author["Author Client (Browser / Mobile)"] -->|"REST JSON + JWT Cookie"| AppTier["Next.js 14 App Router (SSR + Serverless APIs)"]
+    Recipient["Recipient Client (/l/[slug])"] -->|"SSR Metadata + POST /unlock"| AppTier
+    AppTier -->|"NextAuth JWT + Ownership Check"| AuthSec["Auth, Zod Validation, bcryptjs & 10/min Rate Limiter"]
+    AppTier -->|"GET /api/health (SELECT 1)"| Guard["DatabaseStatusGuard Cold-Boot Overlay"]
+    AuthSec -->|"Prisma ORM (PgBouncer :6543)"| DB[("Supabase PostgreSQL")]
+    AppTier -.->|"DIRECT_URL (:5432) Schema Push"| DB
+```
 
 ---
 
@@ -111,6 +124,14 @@ lib/
 prisma/
 └── schema.prisma                    # User & Letter models
 ```
+
+---
+
+## Author
+
+**Jatin Vaira**
+- Portfolio: [folio.vaira.cc](https://folio.vaira.cc)
+- GitHub: [@jatinvaira](https://github.com/jatinvaira)
 
 ---
 

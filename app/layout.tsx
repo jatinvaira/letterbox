@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Cinzel_Decorative, Cormorant_Garamond } from "next/font/google";
 import { AuthProvider } from "@/components/AuthProvider";
 import { DatabaseStatusGuard } from "@/components/DatabaseStatusGuard";
+import { LenisProvider } from "@/components/LenisProvider";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const inter = Inter({
@@ -52,7 +54,7 @@ export default function RootLayout({
       >
         <AuthProvider>
           <DatabaseStatusGuard />
-          {children}
+          <LenisProvider>{children}</LenisProvider>
         </AuthProvider>
       </body>
     </html>

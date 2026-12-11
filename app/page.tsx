@@ -1,12 +1,16 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Lock,
-  Sparkles,
-  Share2,
+  Code2,
+  ExternalLink,
   Feather,
+  Github,
+  Globe,
   Infinity as InfinityIcon,
+  Lock,
+  Share2,
   Smartphone,
+  Sparkles,
   UserCheck,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -22,7 +26,7 @@ export default async function HomePage() {
   const isLoggedIn = Boolean(session?.user?.id);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#09090b] text-[#fafafa] ambient-glow relative overflow-hidden">
+    <div className="min-h-[100dvh] flex flex-col bg-[#09090b] text-[#fafafa] ambient-glow relative overflow-x-clip">
       {/* Subtle atmospheric dot backdrop */}
       <div className="pointer-events-none absolute inset-0 bg-dot-grid [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)] opacity-60" />
 
@@ -169,6 +173,65 @@ export default async function HomePage() {
             />
           </div>
         </section>
+
+        {/* Dedicated Creator / Author Card */}
+        <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-20">
+          <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-zinc-800/80 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-indigo-500/10 blur-3xl" />
+
+            <div className="flex items-start sm:items-center gap-4 relative">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-zinc-700/80 bg-zinc-900 text-lg font-light tracking-wider text-white shadow-inner">
+                JV
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-zinc-500 mb-1">
+                  Built By
+                </p>
+                <h2 className="text-xl sm:text-2xl font-light text-white">
+                  Jatin Vaira
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-zinc-400 max-w-xl leading-relaxed">
+                  Crafted as an open-source, free SaaS blending atmospheric
+                  typography with full-stack Next.js, Prisma, and Supabase
+                  architecture. Explore more work or inspect the source code.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0 relative">
+              <a
+                href="https://folio.vaira.cc"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-medium text-zinc-950 hover:bg-zinc-200 transition-all shadow-[0_0_25px_rgba(255,255,255,0.12)]"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>folio.vaira.cc</span>
+                <ExternalLink className="h-3 w-3 opacity-70" />
+              </a>
+
+              <a
+                href="https://github.com/jatinvaira"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/90 px-4 py-2.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 hover:text-white transition-all"
+              >
+                <Github className="h-3.5 w-3.5" />
+                <span>@jatinvaira</span>
+              </a>
+
+              <a
+                href="https://github.com/jatinvaira/letterbox"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-2.5 text-xs font-medium text-zinc-300 hover:border-zinc-700 hover:text-white transition-all"
+              >
+                <Code2 className="h-3.5 w-3.5" />
+                <span>Source Repo</span>
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="relative z-10 border-t border-zinc-900/80 py-8 px-4 sm:px-6">
@@ -177,9 +240,33 @@ export default async function HomePage() {
             <span className="text-zinc-300 font-light tracking-wide">
               whisper.
             </span>
-            <span>— Intimate scroll-reveal letters</span>
+            <span>&mdash; Built by</span>
+            <a
+              href="https://folio.vaira.cc"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-zinc-300 hover:text-white underline underline-offset-4 transition-colors"
+            >
+              Jatin Vaira
+            </a>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <a
+              href="https://folio.vaira.cc"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-300 transition-colors"
+            >
+              Portfolio
+            </a>
+            <a
+              href="https://github.com/jatinvaira"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-300 transition-colors"
+            >
+              GitHub
+            </a>
             <Link href="/demo" className="hover:text-zinc-300 transition-colors">
               Demo
             </Link>
